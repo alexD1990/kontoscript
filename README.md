@@ -1,0 +1,108 @@
+# Kontoscript
+
+Et berikelsesverktøy for kontoutskrifter. Du åpner en kontoutskrift i et Excel-lignende regneark i
+nettleseren, markerer kolonnen med motkonto, høyreklikker og velger:
+
+- **Hent motpost eier**: legger til kolonnene *Motpost eier*, *Eiertype* (Person / ENK / AS / ANS / SA)
+  og *Eier-ID* (fødselsnummer eller organisasjonsnummer) rett til høyre.
+- **Finn relasjon til kontoeier …**: legger i tillegg til *Relasjon til kontoeier* (f.eks. «Ektefelle»,
+  «Eget foretak», «Ektefelles virksomhet (innehaver)») og *Relasjonssti*, som viser hele koblingen.
+
+Alle data er **syntetiske**. Fødselsnumre følger Tenor-konvensjonen (måned + 80), så de kan ikke
+forveksles med ekte personer.
+
+## Kom i gang
+
+Krever Docker (Docker Desktop med WSL-integrasjon fungerer fint).
+
+```bash
+docker compose up --build
+```
+
+Åpne <http://localhost:8000>. Første oppstart fyller databasen automatisk med rundt 740 personer,
+190 virksomheter og 1 500 kontoer.
+
+1. Velg et eksempel i nedtrekkslisten **Eksempler …** (eller åpne din egen .xlsx/.csv, eller dra filen inn).
+2. Motkonto-kolonnen blir markert automatisk. Høyreklikk på den.
+3. Velg **Hent motpost eier** eller **Finn relasjon til kontoeier …**.
+4. **Last ned .xlsx** gir deg filen med de nye kolonnene uthevet i grønt og merknader som Excel-kommentarer.
+
+API-dokumentasjon med testside: <http://localhost:8000/docs>
+
+Vil du starte med en tom database (f.eks. etter endringer i generatoren)? Kjør
+`docker compose down -v && docker compose up --build`.
+
+## Slik fungerer det
+
+```
+Nettleser (web/)  ──►  API (FastAPI, api/)  ──►  PostgreSQL (db/schema.sql)
+ regneark, meny        oppslag, relasjonssøk,     person, virksomhet, konto,
+ import/eksport        xlsx/csv inn og ut          konto_eier, rolle, person_relasjon
+```
+
+- **Batch-oppslag:** alle markerte rader sendes i ett kall. Unike kontonumre slås opp i én spørring.
+- **Normalisering:** `1234.56.78903`, `1234 56 78903`, `12345678903`, norsk IBAN og tall der Excel har
+  fjernet en ledende null tolkes likt. Kontrollsifferet (MOD11) sjekkes, og ugyldige numre merkes for seg.
+- **Eier på transaksjonsdato:** en konto kan skifte eier. Datokolonnen (finnes automatisk, kan
+  overstyres i verktøylinjen) brukes til å finne hvem som eide kontoen *da* transaksjonen skjedde.
+- **Felleskontoer:** flere eiere vises som `Ingrid Brekke / Lars Brekke`.
+- **Relasjoner:** et bredde-først-søk ut fra kontoeieren gjennom familierelasjoner og roller i
+  virksomheter (innehaver, daglig leder, styreleder, styremedlem, deltaker, reell rettighetshaver),
+  opptil 3 ledd. Korteste vei vinner.
+- **Kjøre på nytt:** kjører du berikelsen på nytt, gjenbrukes kolonnene i stedet for å lage duplikater.
+  **Angre** (Ctrl+Z) fungerer også.
+
+## Eksempeldataene
+
+Eksemplene er bygget rundt familien Brekke, slik at du kan se alle typer treff:
+
+| Motpart i utskriften | Hva verktøyet skal finne |
+|---|---|
+| Lars' egen sparekonto, felleskonto med Ingrid | Egen konto (felles med Ingrid Brekke) |
+| Ingrid, Emma, Jonas, Geir, Arne | Ektefelle, Barn, Søsken, Forelder |
+| Ingrid Brekke Regnskap (ENK) | Ektefelles virksomhet (innehaver), 2 ledd |
+| Firmakontoen 9645.31.09612 | **Eier skifter 1. april 2025**: før det «Lars Brekke Snekker (ENK)» → *Eget foretak*, etter det «Brekke Snekkerservice AS» → *Kontoeier er daglig leder …* |
+| Brekke Eiendom AS (broren Geirs AS) | Kontoeier er styremedlem |
+| Strøm, mobil, trening, borettslag o.l. | Funnet, men ingen kjent relasjon |
+| Fire betalinger til ukjente kontoer | (ikke registrert) |
+| Én tastefeil i et kontonummer | (ugyldig kontonr) |
+| Kortkjøp uten motkonto | tomt |
+
+Den andre utskriften er driftskontoen til Brekke Snekkerservice AS. Der vises relasjoner sett fra
+selskapet, f.eks. «Daglig leder … hos kontoeier», «Styremedlems barn» (Emmas sommerjobb) og
+«Daglig leders virksomhet (styremedlem)».
+
+## API
+
+| Metode | Sti | Hva |
+|---|---|---|
+| POST | `/api/oppslag/eiere` | `{"elementer": [{"verdi": "1234.56.78903", "dato": "10.01.2025"}]}` → eier per rad |
+| POST | `/api/oppslag/relasjoner` | Som over, pluss `"kontoeier"` (kontonr, org.nr eller fnr) og `"maks_ledd"` (1–3) |
+| POST | `/api/fil/les?filnavn=x.xlsx` | Rå filinnhold i body → celler som JSON |
+| POST | `/api/fil/skriv` | Celler som JSON → .xlsx |
+| GET | `/api/eksempler` | Liste over eksempel-kontoutskrifter |
+| GET | `/api/eksempler/{navn}?format=json\|xlsx\|csv` | Ett eksempel |
+
+## Mappestruktur
+
+```
+db/schema.sql            tabeller (kjøres første gang Postgres starter)
+api/app/main.py          FastAPI-ruter
+api/app/tjenester.py     eieroppslag og relasjonssøk
+api/app/norsk.py         MOD11, normalisering av kontonumre, datoer
+api/app/generator.py     syntetiske data (fast frø, alltid samme datasett)
+api/app/eksempler.py     eksempel-kontoutskrifter
+api/app/regneark.py      xlsx/csv inn og ut
+api/app/db.py            databasekobling og automatisk seeding
+web/                     regnearket (ren HTML/CSS/JS, ingen avhengigheter)
+```
+
+## Kjente begrensninger og mulige neste steg
+
+- Relasjonsgrafen tar ikke hensyn til dato (en rolle som startet i april regnes som en relasjon også i
+  januar). Eierskap til kontoer *er* datostyrt.
+- Regnearket tegner alle rader. Det holder fint for vanlige kontoutskrifter, men for titusenvis av
+  rader bør rutenettet virtualiseres.
+- Formler støttes ikke (verdier fra .xlsx leses som beregnede verdier).
+- Mulige utvidelser: flere relasjonstyper (felles adresse, samme regnskapsfører), filtrering og
+  sortering i regnearket, og en adapter mot en ekte datakilde bak samme API.

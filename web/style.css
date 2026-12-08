@@ -1,0 +1,118 @@
+:root {
+  --gronn: #217346;
+  --gronn-mork: #185c37;
+  --gronn-lys: #e2efda;
+  --gronn-sterk: #c6e0b4;
+  --kant: #d4d4d4;
+  --hode: #f3f3f3;
+  --hode-valgt: #d2d2d2;
+  --valgt: rgba(33, 115, 70, 0.12);
+  --tekst: #222;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  color: var(--tekst);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { display: flex; flex-direction: column; overflow: hidden; background: #fff; }
+
+.tittellinje {
+  background: var(--gronn); color: #fff; display: flex; align-items: center; gap: 12px;
+  padding: 6px 14px; height: 36px; flex: none;
+}
+.logo { font-size: 18px; }
+.tittel { font-weight: 600; }
+.filnavn { opacity: .85; flex: 1; text-align: center; }
+.api-status { color: #f4b183; font-size: 14px; }
+.api-status.ok { color: #a9d18e; }
+
+.verktoy {
+  display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: center; padding: 6px 12px;
+  background: #f8f8f8; border-bottom: 1px solid var(--kant); flex: none;
+}
+.gruppe { display: flex; gap: 6px; align-items: center; }
+.gruppe label { display: flex; gap: 6px; align-items: center; color: #444; }
+.hint { color: #777; font-style: italic; margin-left: auto; }
+button, select, input { font: inherit; }
+.verktoy button, .verktoy select, .verktoy input {
+  border: 1px solid #c8c8c8; background: #fff; border-radius: 3px; padding: 4px 9px; height: 28px;
+}
+.verktoy button:hover { background: var(--gronn-lys); border-color: var(--gronn); }
+
+.formellinje { display: flex; align-items: center; border-bottom: 1px solid var(--kant); flex: none; height: 28px; }
+.navneboks { width: 90px; border: none; border-right: 1px solid var(--kant); height: 100%; padding: 0 8px; text-align: center; }
+.fx { color: #888; font-style: italic; padding: 0 10px; border-right: 1px solid var(--kant); }
+.formel { flex: 1; border: none; height: 100%; padding: 0 8px; outline: none; }
+
+.rutenett-boks { flex: 1; overflow: auto; outline: none; position: relative; background: #fff; }
+.rutenett { border-collapse: separate; border-spacing: 0; table-layout: fixed; user-select: none; }
+.rutenett th, .rutenett td {
+  border-right: 1px solid var(--kant); border-bottom: 1px solid var(--kant);
+  height: 22px; padding: 0 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rutenett thead th {
+  position: sticky; top: 0; z-index: 2; background: var(--hode); font-weight: 400; color: #555;
+  text-align: center; cursor: s-resize;
+}
+.rutenett thead th.hjorne { left: 0; z-index: 3; cursor: se-resize; width: 46px; }
+.rutenett tbody th {
+  position: sticky; left: 0; z-index: 1; background: var(--hode); font-weight: 400; color: #555;
+  text-align: center; cursor: e-resize; width: 46px;
+}
+.rutenett th.valgt-hode { background: var(--hode-valgt); color: var(--gronn-mork); border-bottom: 2px solid var(--gronn); }
+.rutenett tbody th.valgt-hode { border-bottom: 1px solid var(--kant); border-right: 2px solid var(--gronn); }
+.rutenett td { cursor: cell; position: relative; }
+.rutenett td.tall { text-align: right; }
+.rutenett td.valgt { background-color: var(--valgt); }
+.rutenett td.aktiv { outline: 2px solid var(--gronn); outline-offset: -2px; }
+.rutenett td.overskrift { font-weight: 600; background: #fafafa; }
+.rutenett td.beriket { background: var(--gronn-lys); }
+.rutenett td.beriket.valgt { background: #cfe5c0; }
+.rutenett td.st-ikke_funnet { color: #b45309; font-style: italic; }
+.rutenett td.st-ugyldig { color: #c00000; font-style: italic; }
+.rutenett td.st-ingen { color: #888; }
+.rutenett td.st-treff { background: var(--gronn-sterk); font-weight: 600; }
+.rutenett td.st-egen { background: #ddebf7; }
+.rutenett td.notat::after {
+  content: ""; position: absolute; top: 0; right: 0;
+  border-top: 6px solid #c00000; border-left: 6px solid transparent;
+}
+.rutenett td input.redigering {
+  position: absolute; inset: 0; width: 100%; height: 100%; border: 2px solid var(--gronn);
+  padding: 0 4px; outline: none; font: inherit;
+}
+.kolonne-dra { position: absolute; top: 0; right: -3px; width: 6px; height: 100%; cursor: col-resize; z-index: 4; }
+.rutenett thead th { position: sticky; }
+
+.bunn { display: flex; align-items: center; gap: 16px; border-top: 1px solid var(--kant); background: #f3f3f3; height: 30px; flex: none; padding-right: 12px; }
+.faner { display: flex; height: 100%; }
+.fane { padding: 0 16px; display: flex; align-items: center; cursor: pointer; border-right: 1px solid var(--kant); color: #444; }
+.fane.aktiv { background: #fff; color: var(--gronn); font-weight: 600; border-bottom: 3px solid var(--gronn); }
+.status { flex: 1; color: #444; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.status.feil { color: #c00000; }
+.status.jobber::before { content: "⏳ "; }
+.summer { color: #444; }
+
+.meny {
+  position: fixed; z-index: 100; background: #fff; border: 1px solid #c8c8c8;
+  box-shadow: 0 4px 14px rgba(0,0,0,.18); min-width: 260px; padding: 4px 0;
+}
+.meny div.punkt { padding: 6px 16px 6px 12px; cursor: default; display: flex; gap: 10px; }
+.meny div.punkt:hover { background: var(--gronn-lys); }
+.meny div.punkt.utvalgt { font-weight: 600; }
+.meny div.punkt.deaktivert { color: #aaa; pointer-events: none; }
+.meny div.punkt .ikon { width: 18px; text-align: center; }
+.meny div.punkt .tast { margin-left: auto; color: #888; font-size: 12px; }
+.meny hr { border: none; border-top: 1px solid #e4e4e4; margin: 4px 0; }
+
+.dialog-bakgrunn { position: fixed; inset: 0; background: rgba(0,0,0,.25); display: flex; align-items: center; justify-content: center; z-index: 200; }
+.dialog-bakgrunn[hidden] { display: none; }
+.dialog { background: #fff; padding: 20px 24px; width: 440px; border-top: 4px solid var(--gronn); box-shadow: 0 10px 40px rgba(0,0,0,.25); display: flex; flex-direction: column; gap: 12px; }
+.dialog h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.dialog .forklaring { margin: 0; color: #555; }
+.dialog label { display: flex; flex-direction: column; gap: 4px; color: #444; }
+.dialog input, .dialog select { padding: 6px 8px; border: 1px solid #c8c8c8; border-radius: 3px; }
+.knapper { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+.knapper button { padding: 6px 16px; border: 1px solid #c8c8c8; background: #fff; border-radius: 3px; cursor: pointer; }
+.knapper .primar { background: var(--gronn); color: #fff; border-color: var(--gronn); }
+.knapper .primar:hover { background: var(--gronn-mork); }

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kontoscript – berikelse av kontoutskrifter</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="tittellinje">
+    <span class="logo">▦</span>
+    <span class="tittel">Kontoscript</span>
+    <span class="filnavn" id="filnavn">Ingen fil åpnet</span>
+    <span class="api-status" id="apiStatus" title="Kontakt med API">●</span>
+  </header>
+
+  <nav class="verktoy">
+    <div class="gruppe">
+      <button id="btnApne" title="Åpne .xlsx eller .csv (Ctrl+O)">📂 Åpne</button>
+      <input type="file" id="filvelger" accept=".xlsx,.xlsm,.csv,.txt" hidden>
+      <select id="eksempler" title="Åpne en eksempel-kontoutskrift">
+        <option value="">Eksempler …</option>
+      </select>
+      <button id="btnLagre" title="Last ned som Excel-fil (Ctrl+S)">💾 Last ned .xlsx</button>
+      <button id="btnAngre" title="Angre (Ctrl+Z)">↶ Angre</button>
+    </div>
+    <div class="gruppe">
+      <label>Kontoeier
+        <input id="kontoeier" placeholder="kontonr, org.nr eller fnr" size="24"
+               title="Eieren av kontoutskriften. Brukes når relasjoner skal finnes.">
+      </label>
+      <label>Datokolonne
+        <select id="datokolonne" title="Brukes til å finne eier på transaksjonsdatoen"></select>
+      </label>
+    </div>
+    <div class="gruppe hint">Marker en kolonne eller rader med kontonumre → høyreklikk</div>
+  </nav>
+
+  <div class="formellinje">
+    <input id="navneboks" class="navneboks" readonly>
+    <span class="fx">fx</span>
+    <input id="formel" class="formel" spellcheck="false">
+  </div>
+
+  <main id="rutenettBoks" class="rutenett-boks" tabindex="0">
+    <table id="rutenett" class="rutenett"></table>
+  </main>
+
+  <footer class="bunn">
+    <div id="faner" class="faner"></div>
+    <div id="status" class="status">Klar</div>
+    <div id="summer" class="summer"></div>
+  </footer>
+
+  <div id="meny" class="meny" hidden></div>
+
+  <div id="dialog" class="dialog-bakgrunn" hidden>
+    <form class="dialog" id="relasjonSkjema">
+      <h2>Finn relasjon til kontoeier</h2>
+      <p class="forklaring">For hvert kontonummer finner vi eieren og hvordan eieren henger sammen med
+        den som eier kontoutskriften (familie, roller i virksomheter, opptil tre ledd).</p>
+      <label>Kontoeier (kontonummer, org.nr eller fødselsnummer)
+        <input id="dlgKontoeier" required>
+      </label>
+      <label>Datokolonne
+        <select id="dlgDato"></select>
+      </label>
+      <label>Hvor langt ut i nettverket
+        <select id="dlgLedd">
+          <option value="1">1 ledd (direkte relasjoner)</option>
+          <option value="2" selected>2 ledd (f.eks. ektefellens firma)</option>
+          <option value="3">3 ledd</option>
+        </select>
+      </label>
+      <div class="knapper">
+        <button type="button" id="dlgAvbryt">Avbryt</button>
+        <button type="submit" class="primar">Finn relasjoner</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
