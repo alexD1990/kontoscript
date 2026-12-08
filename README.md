@@ -56,24 +56,28 @@ som slår dem opp i databasen og sender svarene tilbake som nye kolonner. API-et
 nettsiden, så alt kjører i to containere.
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#ffffff", "primaryTextColor": "#1a1a1a", "primaryBorderColor": "#217346", "textColor": "#1a1a1a", "lineColor": "#4a4a4a", "titleColor": "#1a1a1a", "clusterBkg": "#fafafa", "clusterBorder": "#9a9a9a", "edgeLabelBackground": "#ffffff", "fontFamily": "trebuchet ms, verdana, arial, sans-serif"}}}%%
 flowchart LR
-    bruker(["👤 Bruker"])
+    subgraph ramme[" "]
+        direction LR
+        bruker(["👤 Bruker"])
 
-    subgraph nettleser["Nettleser · web/"]
-        ark["Regneark<br/>markering og høyreklikkmeny"]
-        fil["Åpne og last ned<br/>.xlsx / .csv"]
-    end
-
-    subgraph compose["docker compose"]
-        subgraph api["API-container · FastAPI · api/app/"]
-            ruter["main.py<br/>HTTP-ruter /api/…"]
-            tjenester["tjenester.py<br/>eier på dato og relasjonssøk"]
-            norsk["norsk.py<br/>MOD11, kontonumre, datoer"]
-            regneark["regneark.py<br/>xlsx / csv inn og ut"]
-            generator["generator.py og eksempler.py<br/>syntetiske data"]
+        subgraph nettleser["Nettleser · web/"]
+            ark["Regneark<br/>markering og høyreklikkmeny"]
+            fil["Åpne og last ned<br/>.xlsx / .csv"]
         end
-        subgraph db["Database-container · PostgreSQL"]
-            tabeller[("person · virksomhet · konto<br/>konto_eier · rolle · person_relasjon")]
+
+        subgraph compose["docker compose"]
+            subgraph api["API-container · FastAPI · api/app/"]
+                ruter["main.py<br/>HTTP-ruter /api/…"]
+                tjenester["tjenester.py<br/>eier på dato og relasjonssøk"]
+                norsk["norsk.py<br/>MOD11, kontonumre, datoer"]
+                regneark["regneark.py<br/>xlsx / csv inn og ut"]
+                generator["generator.py og eksempler.py<br/>syntetiske data"]
+            end
+            subgraph db["Database-container · PostgreSQL"]
+                tabeller[("person · virksomhet · konto<br/>konto_eier · rolle · person_relasjon")]
+            end
         end
     end
 
@@ -94,10 +98,13 @@ flowchart LR
     class ark,fil web
     class ruter,tjenester,norsk,regneark,generator py
     class tabeller data
-    style nettleser fill:#f6faf3,stroke:#217346
-    style compose fill:#fafafa,stroke:#9a9a9a,stroke-dasharray:5 4
-    style api fill:#f3f9f0,stroke:#217346
-    style db fill:#eef4fb,stroke:#2f5597
+    style nettleser fill:#f6faf3,stroke:#217346,color:#1a1a1a
+    style compose fill:#fafafa,stroke:#6b6b6b,stroke-dasharray:5 4,color:#1a1a1a
+    style api fill:#f3f9f0,stroke:#217346,color:#1a1a1a
+    style db fill:#eef4fb,stroke:#2f5597,color:#1a1a1a
+    linkStyle default stroke:#4a4a4a,stroke-width:1.6px,color:#1a1a1a
+    style bruker fill:#ffffff,stroke:#217346,color:#1a1a1a
+    style ramme fill:#ffffff,stroke:#ffffff,color:#ffffff
 ```
 
 - **Batch-oppslag:** alle markerte rader sendes i ett kall. Unike kontonumre slås opp i én spørring.
