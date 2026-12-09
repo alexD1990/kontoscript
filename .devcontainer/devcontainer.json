@@ -1,9 +1,7 @@
 {
   "name": "Kontoscript",
-  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
-  "features": {
-    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
-  },
+  // GitHubs standardbilde for Codespaces. Har Docker og docker compose innebygd.
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
   "hostRequirements": {
     "cpus": 2
   },
