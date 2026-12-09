@@ -1,0 +1,23 @@
+{
+  "name": "Kontoscript",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "hostRequirements": {
+    "cpus": 2
+  },
+  // Bygger og starter databasen og API-et hver gang codespacet starter.
+  "postStartCommand": "docker compose up -d --build",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": {
+      "label": "Kontoscript",
+      "onAutoForward": "openBrowser"
+    },
+    "5433": {
+      "label": "Postgres",
+      "onAutoForward": "silent"
+    }
+  }
+}

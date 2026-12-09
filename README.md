@@ -28,7 +28,15 @@ betyr egen konto og grått betyr at ingen relasjon er funnet.
 
 <img src="docs/finn-relasjon.gif" width="720" alt="Finn relasjon: høyreklikk, bekreft kontoeier i dialogen, relasjon og sti legges til">
 
-## Kom i gang
+## Prøv uten å installere noe
+
+[![Åpne i GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/alexD1990/kontoscript?quickstart=1)
+
+Trykk på knappen (krever en GitHub-konto). Codespacet bygger og starter alt selv. Første oppstart
+tar et par minutter, og deretter åpnes regnearket i en ny fane. Åpnes den ikke, finner du lenken under
+fanen **Ports** (port 8000).
+
+## Kom i gang lokalt
 
 Krever Docker (Docker Desktop med WSL-integrasjon fungerer fint).
 
